@@ -19,7 +19,10 @@ st.markdown("""
 
 @st.cache_resource
 def load_model():
-    return joblib.load("ml_models/randomforest/models/modelo_random_forest_ampliado.pkl")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(base_dir, "models", "modelo_random_forest_ampliado.pkl")
+    return joblib.load(model_path)
+
 
 model = load_model()
 features = model.feature_names_in_  # Lista de 34 columnas

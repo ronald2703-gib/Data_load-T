@@ -18,7 +18,7 @@ try:
     # 1. CARGA DEL DATASET AMPLIADO
     # =========================
     log("1. CARGA DEL DATASET AMPLIADO")
-    df = pd.read_csv("ml_models/randomforest/data/dataset_medico_ampliado.csv")
+    df = pd.read_csv("ml_models/random_forest/data/dataset_medico_ampliado.csv")
     print(f"✔ Dataset cargado: {df.shape[0]} filas, {df.shape[1]} columnas")
     
     # =========================
@@ -76,13 +76,13 @@ try:
     # =========================
     log("6. GUARDANDO MODELO")
     subprocess.run("cls" if subprocess.os.name == "nt" else "clear", shell=True)
-    os.makedirs("ml_models/randomforest/models", exist_ok=True)
-    modelo_path = "ml_models/randomforest/models/modelo_random_forest_ampliado.pkl"
+    os.makedirs("ml_models/random_forest/models", exist_ok=True)
+    modelo_path = "ml_models/random_forest/models/modelo_random_forest_ampliado.pkl"
     joblib.dump(model, modelo_path)
     print(f"💾 Modelo guardado en: {modelo_path}")
     
 except FileNotFoundError:
     log("ERROR")
-    print("❌ No se encontró 'ml_models/randomforest/data/dataset_medico_ampliado.csv'")
+    print("❌ No se encontró 'ml_models/random_forest/data/dataset_medico_ampliado.csv'")
     print("👉 Ejecuta primero '1.Crear_Dataset_Mejorado.py'")
     exit(1)
