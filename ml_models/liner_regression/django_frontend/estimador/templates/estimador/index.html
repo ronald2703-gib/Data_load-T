@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Calcula el valor estimado de una vivienda según sus metros cuadrados." />
+  <meta name="theme-color" content="#0f1e24" />
+  <title>Cuánto vale · Estimador por m²</title>
+  <link rel="stylesheet" href="{% static 'estimador/css/styles.css' %}" />
+</head>
+<body data-calc-url="{% url 'calcular' %}" data-status-url="{% url 'estado' %}">
+  <main class="shell">
+    <header class="top">
+      <h1>Cuánto vale tu espacio</h1>
+      <span class="status" id="status" role="status" aria-live="polite">
+        <span class="status__dot"></span><span class="status__text">Conectando…</span>
+      </span>
+    </header>
+
+    <section class="card">
+      <form id="form" method="post" action="{% url 'index' %}" novalidate>
+        {% csrf_token %}
+        <label class="field" for="m2">
+          <span class="field__label">Superficie</span>
+          <span class="field__control">
+            <input id="m2" name="m2" type="text" inputmode="decimal" placeholder="0" value="{{ m2 }}" autocomplete="off" />
+            <span class="field__unit">m²</span>
+          </span>
+        </label>
+
+        <div class="chips" role="group" aria-label="Valores rápidos">
+          <button type="button" class="chip" data-m2="20">20</button>
+          <button type="button" class="chip" data-m2="40">40</button>
+          <button type="button" class="chip" data-m2="70">70</button>
+          <button type="button" class="chip" data-m2="100">100</button>
+          <button type="button" class="chip" data-m2="150">150</button>
+          <button type="button" class="chip" data-m2="250">250</button>
+        </div>
+
+        <p class="error" id="error" role="alert"{% if not error %} hidden{% endif %}>{{ error }}</p>
+        <button class="cta" id="submit" type="submit">Calcular</button>
+      </form>
+    </section>
+
+    <section class="card result{% if resultado.negativo %} is-negative{% endif %}" id="result" aria-live="polite"{% if not resultado %} hidden{% endif %}>
+      <p class="result__label">Valor estimado</p>
+      <p class="result__value"><span id="price" data-value="{{ resultado.precio_estimado_cop|default:0|stringformat:'.0f' }}">{{ resultado.precio_formato|default:"—" }}</span> <small>COP</small></p>
+      <p class="result__sub"><span id="pricePerM2">{{ resultado.por_m2_formato|default:"—" }}</span> <small>COP por m²</small></p>
+      <p class="note" id="note"{% if not resultado.nota %} hidden{% endif %}>{{ resultado.nota }}</p>
+    </section>
+
+    <footer class="foot"><span id="formula">Modelo de regresión lineal</span></footer>
+  </main>
+
+  <script src="{% static 'estimador/js/app.js' %}"></script>
+</body>
+</html>
