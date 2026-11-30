@@ -32,7 +32,12 @@ def get_cascade() -> cv2.CascadeClassifier:
     """Carga el clasificador una sola vez."""
     global _cascade
     if _cascade is None:
-        cascade = cv2.CascadeClassifier(str(CASCADE_PATH))
+        if not CASCADE_PATH.exists():
+            raise RuntimeError(f"No se encontró el clasificador en {CASCADE_PATH}")
+        try:
+            cascade = cv2.CascadeClassifier(str(CASCADE_PATH))
+        except cv2.error as exc:
+            raise RuntimeError(f"OpenCV no pudo leer el clasificador: {exc}") from None
         if cascade.empty():
             raise RuntimeError(f"No se pudo cargar el clasificador: {CASCADE_PATH}")
         _cascade = cascade

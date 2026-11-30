@@ -4,15 +4,19 @@ Local:   uvicorn app:app --reload --port 8000   ->   http://localhost:8000
 """
 from __future__ import annotations
 
+import logging
 import os
 import time
 
 import cv2
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 import detector
+
+logger = logging.getLogger("detector-api")
 
 # Las funciones de Vercel aceptan cuerpos de hasta 4,5 MB
 MAX_BYTES = 4 * 1024 * 1024
@@ -41,12 +45,16 @@ class DetectResponse(BaseModel):
 
 @app.get("/api/health", tags=["Estado"])
 def health():
+    info = {"opencv": cv2.__version__}
     try:
         detector.get_cascade()
-        loaded = True
-    except RuntimeError:
-        loaded = False
-    return {"status": "ok" if loaded else "error", "cascade_loaded": loaded, "opencv": cv2.__version__}
+    except Exception as exc:  # noqa: BLE001 - se informa la causa en vez de un 500 genérico
+        logger.exception("Fallo al cargar el clasificador")
+        return JSONResponse(
+            status_code=503,
+            content={"status": "error", "cascade_loaded": False, "detail": str(exc), **info},
+        )
+    return {"status": "ok", "cascade_loaded": True, **info}
 
 
 @app.post("/api/detect", response_model=DetectResponse, tags=["Detección"])
@@ -66,7 +74,11 @@ async def detect(
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
     started = time.perf_counter()
-    faces = await run_in_threadpool(detector.detect_faces, image, scale_factor, min_neighbors)
+    try:
+        faces = await run_in_threadpool(detector.detect_faces, image, scale_factor, min_neighbors)
+    except RuntimeError as exc:
+        logger.exception("Fallo al detectar")
+        raise HTTPException(status_code=503, detail=str(exc)) from None
     elapsed = (time.perf_counter() - started) * 1000
 
     height, width = image.shape[:2]
