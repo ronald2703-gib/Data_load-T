@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Detecta rostros en una foto o con tu cámara, directamente desde el navegador." />
+  <meta name="theme-color" content="#0c0e1b" />
+  <title>Detector facial · Imagen y cámara en vivo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0e1b'/%3E%3Cpath d='M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5' fill='none' stroke='%234ee0c1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="brand__mark" viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#4ee0c1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12V6h6M21 6h6v6M27 20v6h-6M11 26H5v-6"/></svg>
+      <span>Detector facial</span>
+    </div>
+    <span class="pill" id="pill" data-state="checking" role="status" aria-live="polite">
+      <span class="pill__dot"></span><span id="pillText">Conectando…</span>
+    </span>
+  </header>
+
+  <main class="layout">
+    <section class="workspace" aria-label="Visor">
+      <div class="modes" role="tablist" aria-label="Fuente de la imagen">
+        <button class="modes__tab" role="tab" id="tab-image" aria-selected="true" aria-controls="panel-image" data-mode="image">Imagen</button>
+        <button class="modes__tab" role="tab" id="tab-live" aria-selected="false" aria-controls="panel-live" data-mode="live" tabindex="-1">Cámara en vivo</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <i class="corner corner--tl" aria-hidden="true"></i>
+        <i class="corner corner--tr" aria-hidden="true"></i>
+        <i class="corner corner--bl" aria-hidden="true"></i>
+        <i class="corner corner--br" aria-hidden="true"></i>
+        <div class="scan" aria-hidden="true"></div>
+
+        <div class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image">
+          <button class="drop" id="drop" type="button">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="5"/><circle cx="17" cy="20" r="3.5"/><path d="M6 33l10-9 8 7 6-5 12 9"/></svg>
+            <span class="drop__title">Suelta una foto aquí</span>
+            <span class="drop__sub">o haz clic para elegirla. También puedes pegarla con Ctrl + V.</span>
+          </button>
+          <canvas class="photo" id="photo" hidden></canvas>
+        </div>
+
+        <div class="panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live" hidden>
+          <div class="idle" id="liveIdle">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h7l3-5h14l3 5h7a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V17a2 2 0 0 1 2-2z"/><circle cx="24" cy="26" r="7"/></svg>
+            <span class="drop__title">Detección en tiempo real</span>
+            <span class="drop__sub">Tu navegador te pedirá permiso para usar la cámara.</span>
+          </div>
+          <div class="live" id="liveBox" hidden>
+            <video id="video" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions" id="actions-image">
+        <button class="btn btn--primary" id="pick" type="button">Elegir imagen</button>
+        <button class="btn" id="sample" type="button">Usar foto de ejemplo</button>
+        <button class="btn" id="download" type="button" disabled>Descargar resultado</button>
+      </div>
+      <div class="actions" id="actions-live" hidden>
+        <button class="btn btn--primary" id="camToggle" type="button">Iniciar cámara</button>
+      </div>
+
+      <p class="msg" id="msg" role="alert" hidden></p>
+      <input id="file" type="file" accept="image/*" hidden />
+    </section>
+
+    <aside class="readout" aria-label="Resultado">
+      <p class="readout__label">Rostros detectados</p>
+      <p class="count" id="count" aria-live="polite">0</p>
+      <p class="meta" id="meta">Sube una imagen para empezar.</p>
+
+      <ul class="faces" id="faces" aria-label="Rostros encontrados"></ul>
+
+      <div class="control">
+        <label for="strict" class="control__row">
+          <span>Exigencia</span><output id="strictOut" for="strict">5</output>
+        </label>
+        <input id="strict" class="range" type="range" min="3" max="10" step="1" value="5" />
+        <p class="hint">Sube el valor si marca cosas que no son rostros. Bájalo si se le escapan rostros.</p>
+      </div>
+
+      <p class="privacy">Las imágenes se analizan en memoria y no se guardan.</p>
+    </aside>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
