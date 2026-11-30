@@ -32,6 +32,11 @@ def get_cascade() -> cv2.CascadeClassifier:
     """Carga el clasificador una sola vez."""
     global _cascade
     if _cascade is None:
+        if not hasattr(cv2, "CascadeClassifier"):
+            raise RuntimeError(
+                f"Esta versión de OpenCV ({cv2.__version__}) no incluye CascadeClassifier. "
+                "Usa opencv-python-headless 4.x u opencv-contrib-python."
+            )
         if not CASCADE_PATH.exists():
             raise RuntimeError(f"No se encontró el clasificador en {CASCADE_PATH}")
         try:
